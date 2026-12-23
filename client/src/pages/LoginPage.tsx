@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { useSubmit } from '../auth/useSubmit';
+import { useSubmit } from '../hooks/useSubmit';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { TextField } from '../components/TextField';
 
