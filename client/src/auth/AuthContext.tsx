@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { authApi, type Credentials, type Session, type SignUpDetails, type User } from '../api/authApi';
+import { SESSION_EXPIRED_EVENT } from '../api/client';
 import { tokenStorage } from '../api/tokenStorage';
 
 export interface AuthState {
@@ -54,6 +55,16 @@ export function AuthProvider({ children }: AuthProviderProps): ReactElement {
     return () => {
       isActive = false;
     };
+  }, []);
+
+  useEffect(() => {
+    function endSession(): void {
+      tokenStorage.clear();
+      setUser(null);
+    }
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, endSession);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, endSession);
   }, []);
 
   const startSession = useCallback((session: Session): void => {
