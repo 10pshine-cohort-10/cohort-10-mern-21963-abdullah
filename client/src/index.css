@@ -1,0 +1,16 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7f9; color: #1f2430; }
+.page { max-width: 48rem; margin: 0 auto; padding: 1.5rem 1rem; }
+button, input { font: inherit; }
+button { padding: 0.5rem 0.9rem; border: 1px solid #c5cad3; border-radius: 6px; background: #fff; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+input { width: 100%; padding: 0.5rem; border: 1px solid #c5cad3; border-radius: 6px; }
+.form { display: flex; flex-direction: column; gap: 0.9rem; max-width: 22rem; }
+.error { color: #b42318; }
+.header { display: flex; gap: 1rem; padding: 0.9rem 1rem; background: #fff; border-bottom: 1px solid #e1e4ea; }
+.note-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.note-card { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem; background: #fff; border: 1px solid #e1e4ea; border-radius: 8px; }
+.actions { display: flex; gap: 0.5rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.toolbar button[aria-pressed='true'] { background: #dbe4ff; }
+.editor .tiptap { min-height: 16rem; padding: 0.75rem; background: #fff; border: 1px solid #c5cad3; border-radius: 6px; }
