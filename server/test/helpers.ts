@@ -2,7 +2,9 @@ import type { Express } from 'express';
 import { createApp } from '../src/app';
 import { AppError } from '../src/lib/AppError';
 import type { User, UserRepository, UserWithPassword } from '../src/repositories/userRepository';
+import type { Note, NoteRepository } from '../src/repositories/noteRepository';
 import { createAuthService } from '../src/services/authService';
+import { createNoteService } from '../src/services/noteService';
 import { createTokenService } from '../src/services/tokenService';
 
 export const tokenService = createTokenService('test-secret-test-secret-test-secret');
@@ -34,7 +36,44 @@ export function createInMemoryUsers(): UserRepository {
   };
 }
 
+export function createInMemoryNotes(): NoteRepository {
+  const records = new Map<number, Note & { userId: number }>();
+  let nextId = 1;
+  const owned = (userId: number, noteId: number): (Note & { userId: number }) | undefined => {
+    const record = records.get(noteId);
+    return record?.userId === userId ? record : undefined;
+  };
+  const toNote = ({ userId: _userId, ...note }: Note & { userId: number }): Note => note;
+
+  return {
+    async create(userId, input) {
+      const now = new Date();
+      records.set(nextId, { ...input, id: nextId, userId, createdAt: now, updatedAt: now });
+      return nextId++;
+    },
+    async listByUser(userId) {
+      return [...records.values()].filter((record) => record.userId === userId).map(toNote);
+    },
+    async findById(userId, noteId) {
+      const record = owned(userId, noteId);
+      return record ? toNote(record) : null;
+    },
+    async update(userId, noteId, input) {
+      const record = owned(userId, noteId);
+      if (!record) {
+        return false;
+      }
+      Object.assign(record, input, { updatedAt: new Date() });
+      return true;
+    },
+    async remove(userId, noteId) {
+      return owned(userId, noteId) ? records.delete(noteId) : false;
+    },
+  };
+}
+
 export function createTestApp(): Express {
   const authService = createAuthService(createInMemoryUsers(), tokenService);
-  return createApp({ authService, tokenService });
+  const noteService = createNoteService(createInMemoryNotes());
+  return createApp({ authService, noteService, tokenService });
 }

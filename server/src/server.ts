@@ -3,8 +3,10 @@ import { createApp } from './app';
 import { loadConfig } from './config';
 import { createDbPool } from './db/pool';
 import { logger } from './lib/logger';
+import { createNoteRepository } from './repositories/noteRepository';
 import { createUserRepository } from './repositories/userRepository';
 import { createAuthService } from './services/authService';
+import { createNoteService } from './services/noteService';
 import { createTokenService } from './services/tokenService';
 
 function start(): void {
@@ -12,7 +14,8 @@ function start(): void {
   const pool = createDbPool(config);
   const tokenService = createTokenService(config.JWT_SECRET);
   const authService = createAuthService(createUserRepository(pool), tokenService);
-  const app = createApp({ authService, tokenService });
+  const noteService = createNoteService(createNoteRepository(pool));
+  const app = createApp({ authService, noteService, tokenService });
 
   const server = app.listen(config.PORT, () => {
     logger.info({ port: config.PORT }, 'Server listening');
