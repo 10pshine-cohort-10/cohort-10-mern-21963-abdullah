@@ -58,4 +58,25 @@ describe('authentication screens', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
   });
+
+  it('signs up with the entered details', async () => {
+    const signUp = jest.spyOn(authApi, 'signUp').mockResolvedValue({
+      token: 'new-token',
+      user: { id: 2, email: 'grace@example.com', displayName: 'Grace' },
+    });
+    jest.spyOn(noteApi, 'list').mockResolvedValue({ notes: [] });
+    renderAt('/signup');
+
+    await userEvent.type(screen.getByLabelText('Name'), 'Grace');
+    await userEvent.type(screen.getByLabelText('Email'), 'grace@example.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'correct-horse');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+
+    expect(signUp).toHaveBeenCalledWith({
+      displayName: 'Grace',
+      email: 'grace@example.com',
+      password: 'correct-horse',
+    });
+    expect(await screen.findByRole('heading', { name: 'Notes' })).toBeInTheDocument();
+  });
 });

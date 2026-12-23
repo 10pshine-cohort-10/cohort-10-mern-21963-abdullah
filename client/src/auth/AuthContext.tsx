@@ -8,7 +8,13 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { authApi, type Credentials, type Session, type SignUpDetails, type User } from '../api/authApi';
+import {
+  authApi,
+  type Credentials,
+  type Session,
+  type SignUpDetails,
+  type User,
+} from '../api/authApi';
 import { SESSION_EXPIRED_EVENT } from '../api/client';
 import { tokenStorage } from '../api/tokenStorage';
 

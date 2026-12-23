@@ -15,7 +15,7 @@ export function DashboardPage(): ReactElement {
       return (
         <>
           <ErrorMessage message={loadError} />
-          <button type="button" onClick={() => void reload()}>
+          <button type="button" onClick={reload}>
             Retry
           </button>
         </>

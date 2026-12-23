@@ -25,9 +25,7 @@ describe('notes API', () => {
   });
 
   it('strips unsafe markup before storing', async () => {
-    const response = await request(app)
-      .get(`/api/notes/${noteId}`)
-      .set('Authorization', owner);
+    const response = await request(app).get(`/api/notes/${noteId}`).set('Authorization', owner);
 
     expect(response.body.note.content).to.equal('<p>Hello</p>');
   });

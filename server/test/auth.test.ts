@@ -22,7 +22,11 @@ describe('auth API', () => {
       .send({ ...credentials, email: ' ADA@example.com ' });
 
     expect(response.status).to.equal(200);
-    expect(response.body.user).to.deep.equal({ id: 1, email: credentials.email, displayName: 'Ada' });
+    expect(response.body.user).to.deep.equal({
+      id: 1,
+      email: credentials.email,
+      displayName: 'Ada',
+    });
     expect(tokenService.verify(response.body.token)).to.equal(1);
   });
 
