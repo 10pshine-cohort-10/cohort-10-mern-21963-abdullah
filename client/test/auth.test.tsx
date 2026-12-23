@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { App } from '../src/App';
 import { authApi } from '../src/api/authApi';
 import { ApiError } from '../src/api/client';
+import { noteApi } from '../src/api/noteApi';
 import { tokenStorage } from '../src/api/tokenStorage';
 import { AuthProvider } from '../src/auth/AuthContext';
 
@@ -38,6 +39,7 @@ describe('authentication screens', () => {
       token: 'abc',
       user: { id: 1, email: 'ada@example.com', displayName: 'Ada' },
     });
+    jest.spyOn(noteApi, 'list').mockResolvedValue({ notes: [] });
     renderAt('/login');
 
     await submitLogin();
