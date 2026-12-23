@@ -3,17 +3,17 @@
     "target": "ES2022",
     "module": "node16",
     "moduleResolution": "node16",
-    "rootDir": "src",
     "outDir": "dist",
     "strict": true,
-    "noImplicitAny": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "sourceMap": true
+    "sourceMap": true,
+    "noEmit": true,
+    "types": ["node", "mocha"]
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

@@ -11,6 +11,10 @@ export const notFoundHandler: RequestHandler = (req, res) => {
   });
 };
 
+function isPayloadTooLarge(err: unknown): boolean {
+  return err instanceof Error && 'type' in err && err.type === 'entity.too.large';
+}
+
 export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next) => {
   if (err instanceof AppError) {
     logger.warn(
@@ -25,6 +29,14 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next)
     logger.warn({ method: req.method, path: req.originalUrl }, 'Malformed JSON body');
     res.status(400).json({
       error: { code: 'INVALID_JSON', message: 'Request body must be valid JSON' },
+    });
+    return;
+  }
+
+  if (isPayloadTooLarge(err)) {
+    logger.warn({ method: req.method, path: req.originalUrl }, 'Request body too large');
+    res.status(413).json({
+      error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large' },
     });
     return;
   }
