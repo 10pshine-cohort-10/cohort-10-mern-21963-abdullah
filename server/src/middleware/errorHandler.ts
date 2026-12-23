@@ -17,7 +17,8 @@ function isPayloadTooLarge(err: unknown): boolean {
 
 export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next) => {
   if (err instanceof AppError) {
-    logger.warn(
+    const level = err.statusCode >= 500 ? 'error' : 'warn';
+    logger[level](
       { err, code: err.code, method: req.method, path: req.originalUrl },
       'Application error',
     );

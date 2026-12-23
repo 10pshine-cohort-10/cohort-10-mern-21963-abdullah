@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 import request from 'supertest';
-import { createApp } from '../src/app';
+import { createTestApp } from './helpers';
 
 describe('app', () => {
-  const app = createApp();
+  const app = createTestApp();
 
   it('reports health', async () => {
     const response = await request(app).get('/health');
