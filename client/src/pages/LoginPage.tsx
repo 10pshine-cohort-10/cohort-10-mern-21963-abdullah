@@ -18,7 +18,7 @@ export function LoginPage(): ReactElement {
   }
 
   return (
-    <AuthLayout title="Log in" subtitle="Welcome back. Pick up where you left off.">
+    <AuthLayout title="Log in">
       <form className="form" onSubmit={handleSubmit}>
         <TextField label="Email" type="email" value={email} onChange={setEmail} required />
         <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />
