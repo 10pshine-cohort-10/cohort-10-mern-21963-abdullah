@@ -3,6 +3,8 @@ Cohort 10 — MERN (NodeJS+ReactJS) assignment for Abdullah Farhan
 
 A notes app where each user signs up, logs in and manages their own rich text notes.
 
+Text, Markdown and Word files can be dropped onto the notes page to import them.
+
 ## Stack
 
 - **Client:** React, TypeScript, Vite, TipTap

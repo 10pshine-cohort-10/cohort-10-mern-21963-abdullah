@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { FileDropArea } from '../components/FileDropArea';
 import { NoteCard } from '../components/NoteCard';
 import { useNotes } from '../hooks/useNotes';
 
@@ -35,7 +36,7 @@ export function DashboardPage(): ReactElement {
   }
 
   return (
-    <main className="page">
+    <FileDropArea onImported={reload}>
       <header className="page-header">
         <h1>Notes</h1>
         <Link className="button primary" to="/notes/new">
@@ -45,6 +46,6 @@ export function DashboardPage(): ReactElement {
       </header>
       {deleteError && <ErrorMessage message={deleteError} />}
       {renderNotes()}
-    </main>
+    </FileDropArea>
   );
 }
