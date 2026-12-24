@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import type { Note } from '../api/noteApi';
@@ -28,7 +29,7 @@ export function NoteCard({ note, onDelete }: NoteCardProps): ReactElement {
         </div>
       </div>
       <button type="button" onClick={handleDelete} aria-label={`Delete ${note.title}`}>
-        Delete
+        <Trash2 size={18} aria-hidden="true" />
       </button>
     </li>
   );
