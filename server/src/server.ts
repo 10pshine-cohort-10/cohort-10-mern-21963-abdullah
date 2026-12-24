@@ -7,6 +7,8 @@ import { createUserRepository } from './repositories/userRepository';
 import { createAuthService } from './services/authService';
 import { createTokenService } from './services/tokenService';
 
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+
 function start(): void {
   const config = loadConfig();
   const pool = createDbPool(config);
@@ -20,11 +22,20 @@ function start(): void {
 
   const shutdown = (signal: NodeJS.Signals): void => {
     logger.info({ signal }, 'Shutting down server');
+    const forceExit = setTimeout(() => {
+      logger.error({ timeoutMs: SHUTDOWN_TIMEOUT_MS }, 'Shutdown timed out, forcing exit');
+      server.closeAllConnections();
+      process.exit(1);
+    }, SHUTDOWN_TIMEOUT_MS);
+
     server.close(() => {
       pool
         .end()
         .catch((err: unknown) => logger.error({ err }, 'Failed to close the database pool'))
-        .finally(() => process.exit(0));
+        .finally(() => {
+          clearTimeout(forceExit);
+          process.exit(0);
+        });
     });
   };
 
