@@ -29,6 +29,21 @@ describe('app', () => {
     expect(response.body.error.code).to.equal('INVALID_JSON');
   });
 
+  it('rejects an unsupported charset with 415', async () => {
+    const response = await request(app)
+      .post('/health')
+      .set('Content-Type', 'application/json; charset=iso-8859-1')
+      .send('{}');
+
+    expect(response.status).to.equal(415);
+    expect(response.body).to.deep.equal({
+      error: {
+        code: 'CHARSET_UNSUPPORTED',
+        message: 'Request body charset is not supported',
+      },
+    });
+  });
+
   it('rejects oversized bodies with 413', async () => {
     const response = await request(app)
       .post('/health')
