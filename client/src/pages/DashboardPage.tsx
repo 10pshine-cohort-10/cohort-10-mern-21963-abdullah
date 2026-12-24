@@ -37,10 +37,7 @@ export function DashboardPage(): ReactElement {
   return (
     <main className="page">
       <header className="page-header">
-        <div>
-          <h1>Notes</h1>
-          <p className="muted">Everything you have written, newest first.</p>
-        </div>
+        <h1>Notes</h1>
         <Link className="button primary" to="/notes/new">
           <Plus size={18} aria-hidden="true" />
           New note
