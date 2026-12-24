@@ -13,6 +13,11 @@ function start(): void {
     logger.info({ port: config.PORT }, 'Server listening');
   });
 
+  server.on('error', (err) => {
+    logger.fatal({ err }, 'Failed to start server');
+    process.exit(1);
+  });
+
   const shutdown = (signal: NodeJS.Signals): void => {
     logger.info({ signal }, 'Shutting down server');
     const forceExit = setTimeout(() => {
