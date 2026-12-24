@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import { ErrorMessage } from '../components/ErrorMessage';
@@ -22,7 +23,7 @@ export function DashboardPage(): ReactElement {
       );
     }
     if (notes.length === 0) {
-      return <p>You have no notes yet.</p>;
+      return <p className="empty">You have no notes yet.</p>;
     }
     return (
       <ul className="note-list">
@@ -35,8 +36,16 @@ export function DashboardPage(): ReactElement {
 
   return (
     <main className="page">
-      <h1>Notes</h1>
-      <Link to="/notes/new">New note</Link>
+      <header className="page-header">
+        <div>
+          <h1>Notes</h1>
+          <p className="muted">Everything you have written, newest first.</p>
+        </div>
+        <Link className="button primary" to="/notes/new">
+          <Plus size={18} aria-hidden="true" />
+          New note
+        </Link>
+      </header>
       {deleteError && <ErrorMessage message={deleteError} />}
       {renderNotes()}
     </main>

@@ -21,11 +21,7 @@ export function LoginPage(): ReactElement {
     <AuthLayout title="Log in" subtitle="Welcome back. Pick up where you left off.">
       <form className="form" onSubmit={handleSubmit}>
         <TextField label="Email" type="email" value={email} onChange={setEmail} required />
-        <PasswordField
-          value={password}
-          onChange={setPassword}
-          autoComplete="current-password"
-        />
+        <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />
         {error && <ErrorMessage message={error} />}
         <button className="primary" type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Logging in...' : 'Log in'}
