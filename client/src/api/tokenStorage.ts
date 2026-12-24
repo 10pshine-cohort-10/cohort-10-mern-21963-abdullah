@@ -14,7 +14,7 @@ export const tokenStorage = {
     try {
       window.localStorage.setItem(TOKEN_KEY, token);
     } catch {
-      return;
+      // Without storage the session lasts until the page reloads
     }
   },
 
@@ -22,7 +22,7 @@ export const tokenStorage = {
     try {
       window.localStorage.removeItem(TOKEN_KEY);
     } catch {
-      return;
+      // Without storage the session lasts until the page reloads
     }
   },
 };
