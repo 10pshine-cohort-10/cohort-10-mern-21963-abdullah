@@ -1,4 +1,5 @@
 import express from 'express';
+import helmet from 'helmet';
 import { createAuthController } from './controllers/authController';
 import { createNoteController } from './controllers/noteController';
 import { httpLogger } from './lib/logger';
@@ -27,6 +28,7 @@ export function createApp({
 
   app.disable('x-powered-by');
   app.use(httpLogger);
+  app.use(helmet());
   app.use(express.json({ limit: '2mb' }));
 
   app.use('/health', healthRouter);
