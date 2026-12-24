@@ -22,12 +22,8 @@ interface ErrorBody {
 }
 
 async function toApiError(response: Response): Promise<ApiError> {
-  let body: ErrorBody = {};
-  try {
-    body = (await response.json()) as ErrorBody;
-  } catch {
-    body = {};
-  }
+  // Proxies and crashes can answer with HTML, so an unreadable body falls back to defaults
+  const body = (await response.json().catch(() => ({}))) as ErrorBody;
   return new ApiError(
     response.status,
     body.error?.code ?? 'UNKNOWN_ERROR',
@@ -61,6 +57,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw await toApiError(response);
   }
   if (response.status === 204) {
+    // Only endpoints typed as void answer 204
     return undefined as T;
   }
   try {
