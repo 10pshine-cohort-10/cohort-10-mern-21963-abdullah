@@ -60,4 +60,3 @@ describe('app', () => {
     expect(response.headers).to.not.have.property('x-powered-by');
   });
 });
-
