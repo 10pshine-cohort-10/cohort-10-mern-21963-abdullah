@@ -66,10 +66,7 @@ function getClientBodyParserError(err: unknown): ClientBodyParserError | null {
 export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next) => {
   if (err instanceof AppError) {
     const level = err.statusCode >= 500 ? 'error' : 'warn';
-    logger[level](
-      { err, code: err.code, method: req.method, path: req.path },
-      'Application error',
-    );
+    logger[level]({ err, code: err.code, method: req.method, path: req.path }, 'Application error');
     res.status(err.statusCode).json({ error: { code: err.code, message: err.message } });
     return;
   }
