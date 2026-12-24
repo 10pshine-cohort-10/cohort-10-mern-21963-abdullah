@@ -13,7 +13,7 @@
     "coverage": "c8 --reporter=lcov --reporter=text --all --src=src --extension=.ts mocha"
   },
   "engines": {
-    "node": ">=20"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
