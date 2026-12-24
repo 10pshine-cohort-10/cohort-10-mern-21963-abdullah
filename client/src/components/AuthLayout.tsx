@@ -1,0 +1,28 @@
+import { NotebookPen } from 'lucide-react';
+import type { ReactElement, ReactNode } from 'react';
+import { NotebookArt } from './NotebookArt';
+
+interface AuthLayoutProps {
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}
+
+export function AuthLayout({ title, subtitle, children }: AuthLayoutProps): ReactElement {
+  return (
+    <main className="auth">
+      <div className="auth-panel">
+        <div className="brand">
+          <NotebookPen aria-hidden="true" />
+          Notes
+        </div>
+        <h1>{title}</h1>
+        <p className="muted">{subtitle}</p>
+        {children}
+      </div>
+      <div className="auth-art">
+        <NotebookArt />
+      </div>
+    </main>
+  );
+}
