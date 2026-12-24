@@ -4,7 +4,7 @@ import { NotebookArt } from './NotebookArt';
 
 interface AuthLayoutProps {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   children: ReactNode;
 }
 
@@ -17,7 +17,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps): Reac
           Notes
         </div>
         <h1>{title}</h1>
-        <p className="muted">{subtitle}</p>
+        {subtitle && <p className="muted">{subtitle}</p>}
         {children}
       </div>
       <div className="auth-art">
