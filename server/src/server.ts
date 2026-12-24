@@ -3,6 +3,8 @@ import { createApp } from './app';
 import { loadConfig } from './config';
 import { logger } from './lib/logger';
 
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+
 function start(): void {
   const config = loadConfig();
   const app = createApp();
@@ -18,7 +20,16 @@ function start(): void {
 
   const shutdown = (signal: NodeJS.Signals): void => {
     logger.info({ signal }, 'Shutting down server');
-    server.close(() => process.exit(0));
+    const forceExit = setTimeout(() => {
+      logger.error({ timeoutMs: SHUTDOWN_TIMEOUT_MS }, 'Shutdown timed out, forcing exit');
+      server.closeAllConnections();
+      process.exit(1);
+    }, SHUTDOWN_TIMEOUT_MS);
+
+    server.close(() => {
+      clearTimeout(forceExit);
+      process.exit(0);
+    });
   };
 
   process.on('SIGINT', shutdown);
