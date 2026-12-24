@@ -79,26 +79,12 @@ export function AuthProvider({ children }: AuthProviderProps): ReactElement {
   }, []);
 
   const logIn = useCallback(
-    async (credentials: Credentials): Promise<void> => {
-      try {
-        startSession(await authApi.logIn(credentials));
-      } catch (err) {
-        tokenStorage.clear();
-        throw err;
-      }
-    },
+    (credentials: Credentials): Promise<void> => authApi.logIn(credentials).then(startSession),
     [startSession],
   );
 
   const signUp = useCallback(
-    async (details: SignUpDetails): Promise<void> => {
-      try {
-        startSession(await authApi.signUp(details));
-      } catch (err) {
-        tokenStorage.clear();
-        throw err;
-      }
-    },
+    (details: SignUpDetails): Promise<void> => authApi.signUp(details).then(startSession),
     [startSession],
   );
 
