@@ -52,4 +52,12 @@ describe('app', () => {
     expect(response.status).to.equal(413);
     expect(response.body.error.code).to.equal('PAYLOAD_TOO_LARGE');
   });
+
+  it('sends security headers', async () => {
+    const response = await request(app).get('/health');
+
+    expect(response.headers['x-content-type-options']).to.equal('nosniff');
+    expect(response.headers).to.not.have.property('x-powered-by');
+  });
 });
+
