@@ -1,5 +1,6 @@
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import { ArrowLeft, Check } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import type { NoteDraft } from '../api/noteApi';
 import { useSubmit } from '../hooks/useSubmit';
@@ -25,20 +26,27 @@ export function NoteForm({ initialDraft, onSave, onCancel }: NoteFormProps): Rea
   );
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="note-form card" onSubmit={handleSubmit}>
+      <div className="note-form-bar">
+        <button type="button" onClick={onCancel}>
+          <ArrowLeft size={18} aria-hidden="true" />
+          All notes
+        </button>
+        <div className="actions">
+          <button type="button" onClick={onCancel}>
+            Cancel
+          </button>
+          <button className="primary" type="submit" disabled={isSubmitting}>
+            <Check size={18} aria-hidden="true" />
+            {isSubmitting ? 'Saving...' : 'Save'}
+          </button>
+        </div>
+      </div>
       <TextField label="Title" value={title} onChange={setTitle} maxLength={255} required />
+      {error && <ErrorMessage message={error} />}
       <div className="editor">
         <EditorToolbar editor={editor} />
         <EditorContent editor={editor} />
-      </div>
-      {error && <ErrorMessage message={error} />}
-      <div className="actions">
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Saving...' : 'Save'}
-        </button>
-        <button type="button" onClick={onCancel}>
-          Cancel
-        </button>
       </div>
     </form>
   );
