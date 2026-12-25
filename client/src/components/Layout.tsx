@@ -11,7 +11,7 @@ export function Layout(): ReactElement {
       <aside className="sidebar">
         <div className="brand">
           <NotebookPen aria-hidden="true" />
-          Notes
+          Noted.
         </div>
         <NavLink to="/" end>
           <FileText size={18} aria-hidden="true" />
