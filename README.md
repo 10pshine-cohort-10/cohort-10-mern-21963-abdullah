@@ -1,7 +1,7 @@
 # cohort-10-mern-21963-abdullah
 Cohort 10 — MERN (NodeJS+ReactJS) assignment for Abdullah Farhan
 
-Noted. is a notes app where each user signs up, logs in and manages their own rich text notes.
+Notedown. is a notes app where each user signs up, logs in and manages their own rich text notes.
 
 ## Stack
 
