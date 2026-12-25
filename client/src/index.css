@@ -57,16 +57,18 @@ label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; 
 }
 
 .shell { display: grid; grid-template-columns: 15rem 1fr; min-height: 100vh; }
-.sidebar { position: sticky; top: 0; display: flex; flex-direction: column; gap: 0.4rem; height: 100vh; padding: 1.25rem 0.9rem; background: var(--accent-dark); color: #eef3ef; }
+.sidebar { position: sticky; top: 0; display: flex; flex-direction: column; gap: 0.4rem; height: 100vh; padding: 1.25rem 0.9rem; background: var(--surface); border-right: 1px solid var(--line); }
 .sidebar .brand { margin-bottom: 1.5rem; padding: 0 0.6rem; }
-.sidebar a { display: flex; align-items: center; gap: 0.7rem; padding: 0.65rem 0.8rem; border-radius: 10px; color: inherit; text-decoration: none; }
-.sidebar a:hover, .sidebar a.active { background: rgb(255 255 255 / 12%); }
-.sidebar-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 15%); }
+.sidebar a { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 1rem; border-radius: 999px; color: inherit; text-decoration: none; }
+.sidebar a:hover { background: var(--accent-soft); }
+.sidebar a.active { background: var(--accent); color: #fff; }
+.sidebar-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--line); }
 .sidebar-footer span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar-footer button { padding: 0.5rem; background: none; color: inherit; }
 
 .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
 .page-header h1, .page-header p { margin: 0; }
+.page-header h1 { font-size: 2.2rem; font-style: italic; color: var(--accent); }
 .empty { padding: 3rem 1rem; border: 1px dashed var(--line); border-radius: 16px; text-align: center; color: var(--muted); }
 .note-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; padding: 0; list-style: none; }
 .note-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
