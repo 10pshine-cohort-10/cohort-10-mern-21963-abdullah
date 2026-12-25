@@ -5,11 +5,18 @@ import { ACCEPTED_EXTENSIONS } from '../import/fileToNote';
 import { ErrorMessage } from './ErrorMessage';
 
 interface FileDropAreaProps {
+  heading: string;
+  actions: ReactNode;
   onImported: () => void;
   children: ReactNode;
 }
 
-export function FileDropArea({ onImported, children }: FileDropAreaProps): ReactElement {
+export function FileDropArea({
+  heading,
+  actions,
+  onImported,
+  children,
+}: FileDropAreaProps): ReactElement {
   const { isImporting, failures, importFiles } = useFileImport(onImported);
 
   function allowDrop(event: DragEvent): void {
@@ -23,26 +30,34 @@ export function FileDropArea({ onImported, children }: FileDropAreaProps): React
 
   return (
     <main className="page drop-area" onDragOver={allowDrop} onDrop={handleDrop}>
-      {children}
-      <label className="drop-hint">
-        <Upload size={18} aria-hidden="true" />
-        {isImporting ? 'Importing...' : 'Drop files here or click to import'}
-        <small>{ACCEPTED_EXTENSIONS.join(', ')}</small>
-        <input
-          className="visually-hidden"
-          type="file"
-          multiple
-          accept={ACCEPTED_EXTENSIONS.join(',')}
-          disabled={isImporting}
-          onChange={(event) => {
-            void importFiles(Array.from(event.target.files ?? []));
-            event.target.value = '';
-          }}
-        />
-      </label>
+      <header className="page-header">
+        <h1>{heading}</h1>
+        <div className="actions">
+          <label className="button import-button">
+            <Upload size={18} aria-hidden="true" />
+            {isImporting ? 'Importing...' : 'Import notes'}
+            <input
+              className="visually-hidden"
+              type="file"
+              multiple
+              accept={ACCEPTED_EXTENSIONS.join(',')}
+              disabled={isImporting}
+              onChange={(event) => {
+                void importFiles(Array.from(event.target.files ?? []));
+                event.target.value = '';
+              }}
+            />
+          </label>
+          {actions}
+        </div>
+      </header>
+      <p className="muted">
+        Import or drop {ACCEPTED_EXTENSIONS.join(', ')} files anywhere on this page.
+      </p>
       {failures.map((failure) => (
         <ErrorMessage key={failure} message={failure} />
       ))}
+      {children}
     </main>
   );
 }

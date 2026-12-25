@@ -36,14 +36,16 @@ export function DashboardPage(): ReactElement {
   }
 
   return (
-    <FileDropArea onImported={reload}>
-      <header className="page-header">
-        <h1>Notes</h1>
+    <FileDropArea
+      heading="Notes"
+      onImported={reload}
+      actions={
         <Link className="button primary" to="/notes/new">
           <Plus size={18} aria-hidden="true" />
           New note
         </Link>
-      </header>
+      }
+    >
       {deleteError && <ErrorMessage message={deleteError} />}
       {renderNotes()}
     </FileDropArea>

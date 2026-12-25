@@ -12,7 +12,11 @@ describe('dropping files', () => {
   it('creates a note from a text file and escapes its markup', async () => {
     const create = jest.spyOn(noteApi, 'create').mockImplementation(jest.fn());
     const onImported = jest.fn();
-    render(<FileDropArea onImported={onImported}>Notes</FileDropArea>);
+    render(
+      <FileDropArea heading="Notes" actions={null} onImported={onImported}>
+        List
+      </FileDropArea>,
+    );
 
     dropFiles(new File(['one\n<two>'], 'Shopping list.txt'));
 
@@ -25,7 +29,11 @@ describe('dropping files', () => {
 
   it('explains why an unsupported file was skipped', async () => {
     const create = jest.spyOn(noteApi, 'create');
-    render(<FileDropArea onImported={jest.fn()}>Notes</FileDropArea>);
+    render(
+      <FileDropArea heading="Notes" actions={null} onImported={jest.fn()}>
+        List
+      </FileDropArea>,
+    );
 
     dropFiles(new File(['x'], 'photo.png'));
 
