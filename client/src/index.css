@@ -41,7 +41,7 @@ label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; 
 
 .auth { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; background: linear-gradient(var(--cream), #faf2ea); }
 .auth-panel { display: flex; flex-direction: column; width: 100%; max-width: 26rem; margin: 0 auto; padding: 2.5rem 1rem; }
-.auth-panel h1 { margin: auto 0 0.5rem; font-size: 2.6rem; font-style: italic; color: var(--accent); }
+.auth-panel h1 { margin: auto 0 1.5rem; font-size: 2.6rem; font-style: italic; color: var(--accent); }
 .auth-panel > :last-child { margin-bottom: auto; }
 .auth-panel input { padding-inline: 0; border-width: 0 0 1px; border-radius: 0; border-color: #a99f90; background: transparent; }
 .auth-panel .password input { padding-right: 3rem; }
