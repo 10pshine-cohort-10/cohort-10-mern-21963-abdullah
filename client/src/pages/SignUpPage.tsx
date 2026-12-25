@@ -21,7 +21,7 @@ export function SignUpPage(): ReactElement {
   }
 
   return (
-    <AuthLayout title="Create an account" subtitle="A quiet place for your notes.">
+    <AuthLayout title="Create an account">
       <form className="form" onSubmit={handleSubmit}>
         <TextField
           label="Name"
