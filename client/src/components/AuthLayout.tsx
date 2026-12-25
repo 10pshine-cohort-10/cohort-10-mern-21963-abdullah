@@ -1,6 +1,6 @@
 import { NotebookPen } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
-import { NotebookArt } from './NotebookArt';
+import readingArt from '../assets/reading.svg';
 
 interface AuthLayoutProps {
   title: string;
@@ -21,7 +21,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps): Reac
         {children}
       </div>
       <div className="auth-art">
-        <NotebookArt />
+        <img src={readingArt} alt="" />
       </div>
     </main>
   );
