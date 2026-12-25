@@ -51,9 +51,6 @@ export function FileDropArea({
           {actions}
         </div>
       </header>
-      <p className="muted">
-        Import or drop {ACCEPTED_EXTENSIONS.join(', ')} files anywhere on this page.
-      </p>
       {failures.map((failure) => (
         <ErrorMessage key={failure} message={failure} />
       ))}
