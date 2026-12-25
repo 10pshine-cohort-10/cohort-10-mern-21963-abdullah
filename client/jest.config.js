@@ -11,6 +11,6 @@ module.exports = {
     ],
   },
   moduleNameMapper: {
-    '\\.css$': '<rootDir>/test/styleStub.js',
+    '\\.(css|svg)$': '<rootDir>/test/styleStub.js',
   },
 };
