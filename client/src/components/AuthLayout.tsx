@@ -4,11 +4,10 @@ import readingArt from '../assets/reading.svg';
 
 interface AuthLayoutProps {
   title: string;
-  subtitle?: string;
   children: ReactNode;
 }
 
-export function AuthLayout({ title, subtitle, children }: AuthLayoutProps): ReactElement {
+export function AuthLayout({ title, children }: AuthLayoutProps): ReactElement {
   return (
     <main className="auth">
       <div className="auth-panel">
@@ -17,7 +16,6 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps): Reac
           Notedown.
         </div>
         <h1>{title}</h1>
-        {subtitle && <p className="muted">{subtitle}</p>}
         {children}
       </div>
       <div className="auth-art">
