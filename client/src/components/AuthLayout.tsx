@@ -14,7 +14,7 @@ export function AuthLayout({ title, subtitle, children }: AuthLayoutProps): Reac
       <div className="auth-panel">
         <div className="brand">
           <NotebookPen aria-hidden="true" />
-          Notes
+          Noted.
         </div>
         <h1>{title}</h1>
         {subtitle && <p className="muted">{subtitle}</p>}
