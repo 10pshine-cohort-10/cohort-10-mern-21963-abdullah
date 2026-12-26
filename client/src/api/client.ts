@@ -1,5 +1,7 @@
 import { tokenStorage } from './tokenStorage';
 
+const FALLBACK = 'Something went wrong';
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -14,7 +16,7 @@ export class ApiError extends Error {
 
 export const SESSION_EXPIRED_EVENT = 'notes:session-expired';
 
-export interface RequestOptions {
+interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
 }
@@ -23,14 +25,15 @@ interface ErrorBody {
   error?: { code?: string; message?: string };
 }
 
-async function toApiError(response: Response): Promise<ApiError> {
+function toApiError(res: Response): Promise<ApiError> {
   // Proxies and crashes can answer with HTML, so an unreadable body falls back to defaults
-  const body = (await response.json().catch(() => ({}))) as ErrorBody;
-  return new ApiError(
-    response.status,
-    body.error?.code ?? 'UNKNOWN_ERROR',
-    body.error?.message ?? 'Something went wrong, please try again',
-  );
+  return res
+    .json()
+    .catch(() => ({}))
+    .then(
+      ({ error }: ErrorBody) =>
+        new ApiError(res.status, error?.code ?? 'UNKNOWN_ERROR', error?.message ?? FALLBACK),
+    );
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -44,34 +47,33 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     headers['Content-Type'] = 'application/json';
   }
 
-  let response: Response;
+  let res: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    res = await fetch(`/api${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, 'NETWORK_ERROR', 'Unable to reach the server');
+    throw new ApiError(0, 'NETWORK_ERROR', 'Server unreachable');
   }
 
-  if (!response.ok) {
-    if (response.status === 401 && token) {
+  if (!res.ok) {
+    if (res.status === 401 && token) {
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }
-    throw await toApiError(response);
+    throw await toApiError(res);
   }
-  if (response.status === 204) {
-    // Only endpoints typed as void answer 204
+  if (res.status === 204) {
     return undefined as T;
   }
   try {
-    return (await response.json()) as T;
+    return (await res.json()) as T;
   } catch {
-    throw new ApiError(response.status, 'INVALID_RESPONSE', 'The server sent an invalid response');
+    throw new ApiError(res.status, 'INVALID_RESPONSE', 'Invalid server response');
   }
 }
 
 export function errorMessage(err: unknown): string {
-  return err instanceof ApiError ? err.message : 'Something went wrong, please try again';
+  return err instanceof ApiError ? err.message : FALLBACK;
 }

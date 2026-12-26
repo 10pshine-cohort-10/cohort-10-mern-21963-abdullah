@@ -21,19 +21,8 @@ export interface SignUpDetails extends Credentials {
 }
 
 export const authApi = {
-  signUp(details: SignUpDetails): Promise<Session> {
-    return apiRequest<Session>('/auth/signup', { method: 'POST', body: details });
-  },
-
-  logIn(credentials: Credentials): Promise<Session> {
-    return apiRequest<Session>('/auth/login', { method: 'POST', body: credentials });
-  },
-
-  logOut(): Promise<void> {
-    return apiRequest<void>('/auth/logout', { method: 'POST' });
-  },
-
-  me(): Promise<{ user: User }> {
-    return apiRequest<{ user: User }>('/auth/me');
-  },
+  signUp: (body: SignUpDetails) => apiRequest<Session>('/auth/signup', { method: 'POST', body }),
+  logIn: (body: Credentials) => apiRequest<Session>('/auth/login', { method: 'POST', body }),
+  logOut: () => apiRequest<void>('/auth/logout', { method: 'POST' }),
+  me: () => apiRequest<{ user: User }>('/auth/me'),
 };

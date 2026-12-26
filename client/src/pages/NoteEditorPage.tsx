@@ -18,24 +18,22 @@ export function NoteEditorPage(): ReactElement {
     if (noteId === null) {
       return;
     }
-    let isActive = true;
+    let active = true;
 
-    async function loadNote(targetId: number): Promise<void> {
-      try {
-        const { note } = await noteApi.get(targetId);
-        if (isActive) {
-          setDraft({ title: note.title, content: note.content });
+    noteApi
+      .get(noteId)
+      .then(({ note: { title, content } }) => {
+        if (active) {
+          setDraft({ title, content });
         }
-      } catch (err) {
-        if (isActive) {
+      })
+      .catch((err: unknown) => {
+        if (active) {
           setLoadError(errorMessage(err));
         }
-      }
-    }
-
-    void loadNote(noteId);
+      });
     return () => {
-      isActive = false;
+      active = false;
     };
   }, [noteId]);
 

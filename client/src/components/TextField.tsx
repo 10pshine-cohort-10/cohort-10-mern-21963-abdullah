@@ -10,7 +10,7 @@ export function TextField({ label, onChange, ...inputProps }: TextFieldProps): R
   return (
     <label>
       {label}
-      <input {...inputProps} onChange={(event) => onChange(event.target.value)} />
+      <input {...inputProps} onChange={(e) => onChange(e.target.value)} />
     </label>
   );
 }

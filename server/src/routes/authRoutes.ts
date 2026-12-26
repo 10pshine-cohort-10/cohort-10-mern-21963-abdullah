@@ -12,7 +12,7 @@ export function createAuthRouter(controller: AuthController, requireAuth: Reques
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: {
-      error: { code: 'TOO_MANY_REQUESTS', message: 'Too many attempts, try again later' },
+      error: { code: 'TOO_MANY_REQUESTS', message: 'Too many attempts, try later' },
     },
   });
 

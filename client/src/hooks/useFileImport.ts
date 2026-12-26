@@ -19,21 +19,21 @@ export function useFileImport(onImported: () => void): FileImportState {
     }
     setIsImporting(true);
     setFailures([]);
-    let importedCount = 0;
+    let imported = 0;
 
     // One at a time, so a bad file does not stop the rest
     for (const file of files) {
       try {
         await noteApi.create(await fileToNote(file));
-        importedCount += 1;
+        imported += 1;
       } catch (err) {
         const reason = err instanceof ImportError ? err.message : errorMessage(err);
-        setFailures((current) => [...current, `${file.name}: ${reason}`]);
+        setFailures((all) => [...all, `${file.name}: ${reason}`]);
       }
     }
 
     setIsImporting(false);
-    if (importedCount > 0) {
+    if (imported > 0) {
       onImported();
     }
   }

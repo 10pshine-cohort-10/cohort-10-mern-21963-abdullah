@@ -40,26 +40,23 @@ export function AuthProvider({ children }: AuthProviderProps): ReactElement {
     if (tokenStorage.get() === null) {
       return;
     }
-    let isActive = true;
+    let active = true;
 
-    async function restoreSession(): Promise<void> {
-      try {
-        const response = await authApi.me();
-        if (isActive) {
-          setUser(response.user);
+    authApi
+      .me()
+      .then(({ user }) => {
+        if (active) {
+          setUser(user);
         }
-      } catch {
-        tokenStorage.clear();
-      } finally {
-        if (isActive) {
+      })
+      .catch(() => tokenStorage.clear())
+      .finally(() => {
+        if (active) {
           setIsLoading(false);
         }
-      }
-    }
-
-    void restoreSession();
+      });
     return () => {
-      isActive = false;
+      active = false;
     };
   }, []);
 
@@ -88,16 +85,18 @@ export function AuthProvider({ children }: AuthProviderProps): ReactElement {
     [startSession],
   );
 
-  const logOut = useCallback(async (): Promise<void> => {
-    try {
-      await authApi.logOut();
-    } catch {
-      // The session ends locally even if the server cannot be reached
-    } finally {
-      tokenStorage.clear();
-      setUser(null);
-    }
-  }, []);
+  // The session ends locally even if the server cannot be reached
+  const logOut = useCallback(
+    (): Promise<void> =>
+      authApi
+        .logOut()
+        .catch(() => undefined)
+        .then(() => {
+          tokenStorage.clear();
+          setUser(null);
+        }),
+    [],
+  );
 
   const value = useMemo<AuthState>(
     () => ({ user, isLoading, logIn, signUp, logOut }),
@@ -108,9 +107,9 @@ export function AuthProvider({ children }: AuthProviderProps): ReactElement {
 }
 
 export function useAuth(): AuthState {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used inside AuthProvider');
+  const auth = useContext(AuthContext);
+  if (!auth) {
+    throw new Error('useAuth needs AuthProvider');
   }
-  return context;
+  return auth;
 }

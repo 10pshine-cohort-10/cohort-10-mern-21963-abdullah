@@ -16,8 +16,8 @@ export type AppConfig = z.infer<typeof envSchema>;
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const result = envSchema.safeParse(env);
   if (!result.success) {
-    const fields = result.error.issues.map((issue) => issue.path.join('.'));
-    throw new Error(`Invalid environment configuration: ${fields.join(', ')}`);
+    const fields = result.error.issues.map((i) => i.path.join('.'));
+    throw new Error(`Invalid environment: ${fields.join(', ')}`);
   }
   return result.data;
 }

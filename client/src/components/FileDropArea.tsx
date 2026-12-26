@@ -19,17 +19,13 @@ export function FileDropArea({
 }: FileDropAreaProps): ReactElement {
   const { isImporting, failures, importFiles } = useFileImport(onImported);
 
-  function allowDrop(event: DragEvent): void {
-    event.preventDefault();
-  }
-
-  function handleDrop(event: DragEvent): void {
-    event.preventDefault();
-    void importFiles(Array.from(event.dataTransfer.files));
+  function handleDrop(e: DragEvent): void {
+    e.preventDefault();
+    void importFiles(Array.from(e.dataTransfer.files));
   }
 
   return (
-    <main className="page drop-area" onDragOver={allowDrop} onDrop={handleDrop}>
+    <main className="page drop-area" onDragOver={(e) => e.preventDefault()} onDrop={handleDrop}>
       <header className="page-header">
         <h1>{heading}</h1>
         <div className="actions">
@@ -42,9 +38,9 @@ export function FileDropArea({
               multiple
               accept={ACCEPTED_EXTENSIONS.join(',')}
               disabled={isImporting}
-              onChange={(event) => {
-                void importFiles(Array.from(event.target.files ?? []));
-                event.target.value = '';
+              onChange={(e) => {
+                void importFiles(Array.from(e.target.files ?? []));
+                e.target.value = '';
               }}
             />
           </label>

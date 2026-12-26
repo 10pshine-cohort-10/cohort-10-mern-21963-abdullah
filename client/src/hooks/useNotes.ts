@@ -20,45 +20,42 @@ export function useNotes(): NotesState {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let isActive = true;
+    let active = true;
 
-    async function loadNotes(): Promise<void> {
-      try {
-        const response = await noteApi.list();
-        if (isActive) {
-          setNotes(response.notes);
+    noteApi
+      .list()
+      .then((res) => {
+        if (active) {
+          setNotes(res.notes);
         }
-      } catch (err) {
-        if (isActive) {
+      })
+      .catch((err: unknown) => {
+        if (active) {
           setLoadError(errorMessage(err));
         }
-      } finally {
-        if (isActive) {
+      })
+      .finally(() => {
+        if (active) {
           setIsLoading(false);
         }
-      }
-    }
-
-    void loadNotes();
+      });
     return () => {
-      isActive = false;
+      active = false;
     };
   }, [attempt]);
 
   const reload = useCallback((): void => {
     setIsLoading(true);
     setLoadError(null);
-    setAttempt((current) => current + 1);
+    setAttempt((n) => n + 1);
   }, []);
 
-  const remove = useCallback(async (id: number): Promise<void> => {
+  const remove = useCallback((id: number): Promise<void> => {
     setDeleteError(null);
-    try {
-      await noteApi.remove(id);
-      setNotes((current) => current.filter((note) => note.id !== id));
-    } catch (err) {
-      setDeleteError(errorMessage(err));
-    }
+    return noteApi
+      .remove(id)
+      .then(() => setNotes((all) => all.filter((n) => n.id !== id)))
+      .catch((err: unknown) => setDeleteError(errorMessage(err)));
   }, []);
 
   return { notes, isLoading, loadError, deleteError, reload, remove };

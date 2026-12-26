@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { Pool, RowDataPacket } from 'mysql2/promise';
 import { logger } from '../lib/logger';
 
-export const MIGRATIONS_DIR = path.resolve(__dirname, '../../migrations');
+const MIGRATIONS_DIR = path.resolve(__dirname, '../../migrations');
 
 interface AppliedMigration extends RowDataPacket {
   name: string;
@@ -19,7 +19,9 @@ export async function runMigrations(pool: Pool, directory = MIGRATIONS_DIR): Pro
     );
     const [rows] = await pool.query<AppliedMigration[]>('SELECT name FROM schema_migrations');
     const applied = new Set(rows.map((row) => row.name));
-    const files = (await readdir(directory)).filter((file) => file.endsWith('.sql')).sort();
+    const files = (await readdir(directory))
+      .filter((file) => file.endsWith('.sql'))
+      .sort((a, b) => a.localeCompare(b));
     const pending = files.filter((file) => !applied.has(file));
 
     for (const file of pending) {

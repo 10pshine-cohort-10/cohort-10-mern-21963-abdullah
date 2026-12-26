@@ -1,5 +1,5 @@
 import type { Pool, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
-import { toAppError } from '../lib/toAppError';
+import { rethrowAs } from '../lib/AppError';
 import type { NoteInput } from '../validation/noteSchemas';
 
 export interface Note {
@@ -28,78 +28,55 @@ interface NoteRow extends RowDataPacket {
 
 const SELECT_NOTE = 'SELECT id, title, content, created_at, updated_at FROM notes';
 
-function toNote(row: NoteRow): Note {
-  return {
-    id: row.id,
-    title: row.title,
-    content: row.content,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
-}
+const toNote = ({ id, title, content, created_at, updated_at }: NoteRow): Note => ({
+  id,
+  title,
+  content,
+  createdAt: created_at,
+  updatedAt: updated_at,
+});
 
 // Every query is scoped by user_id so one user can never reach another user's notes
 export function createNoteRepository(pool: Pool): NoteRepository {
+  const write = (sql: string, values: (string | number)[]): Promise<ResultSetHeader> =>
+    pool.execute<ResultSetHeader>(sql, values).then(([result]) => result);
+
+  const read = (sql: string, values: number[]): Promise<Note[]> =>
+    pool.execute<NoteRow[]>(sql, values).then(([rows]) => rows.map(toNote));
+
   return {
-    async create(userId: number, { title, content }: NoteInput): Promise<number> {
-      try {
-        const [result] = await pool.execute<ResultSetHeader>(
-          'INSERT INTO notes (user_id, title, content) VALUES (?, ?, ?)',
-          [userId, title, content],
-        );
-        return result.insertId;
-      } catch (err) {
-        throw toAppError(err, 'NOTE_CREATE_FAILED', 'Unable to create the note');
-      }
-    },
+    create: (userId, { title, content }) =>
+      write('INSERT INTO notes (user_id, title, content) VALUES (?, ?, ?)', [
+        userId,
+        title,
+        content,
+      ])
+        .then((result) => result.insertId)
+        .catch(rethrowAs('NOTE_CREATE_FAILED', 'Unable to create the note')),
 
-    async listByUser(userId: number): Promise<Note[]> {
-      try {
-        const [rows] = await pool.execute<NoteRow[]>(
-          `${SELECT_NOTE} WHERE user_id = ? ORDER BY updated_at DESC, id DESC`,
-          [userId],
-        );
-        return rows.map(toNote);
-      } catch (err) {
-        throw toAppError(err, 'NOTE_LIST_FAILED', 'Unable to load notes');
-      }
-    },
+    listByUser: (userId) =>
+      read(`${SELECT_NOTE} WHERE user_id = ? ORDER BY updated_at DESC, id DESC`, [userId]).catch(
+        rethrowAs('NOTE_LIST_FAILED', 'Unable to load notes'),
+      ),
 
-    async findById(userId: number, noteId: number): Promise<Note | null> {
-      try {
-        const [rows] = await pool.execute<NoteRow[]>(
-          `${SELECT_NOTE} WHERE id = ? AND user_id = ?`,
-          [noteId, userId],
-        );
-        const row = rows[0];
-        return row ? toNote(row) : null;
-      } catch (err) {
-        throw toAppError(err, 'NOTE_LOOKUP_FAILED', 'Unable to load the note');
-      }
-    },
+    findById: (userId, noteId) =>
+      read(`${SELECT_NOTE} WHERE id = ? AND user_id = ?`, [noteId, userId])
+        .then(([note]) => note ?? null)
+        .catch(rethrowAs('NOTE_LOOKUP_FAILED', 'Unable to load the note')),
 
-    async update(userId: number, noteId: number, { title, content }: NoteInput): Promise<boolean> {
-      try {
-        const [result] = await pool.execute<ResultSetHeader>(
-          'UPDATE notes SET title = ?, content = ? WHERE id = ? AND user_id = ?',
-          [title, content, noteId, userId],
-        );
-        return result.affectedRows > 0;
-      } catch (err) {
-        throw toAppError(err, 'NOTE_UPDATE_FAILED', 'Unable to update the note');
-      }
-    },
+    update: (userId, noteId, { title, content }) =>
+      write('UPDATE notes SET title = ?, content = ? WHERE id = ? AND user_id = ?', [
+        title,
+        content,
+        noteId,
+        userId,
+      ])
+        .then((result) => result.affectedRows > 0)
+        .catch(rethrowAs('NOTE_UPDATE_FAILED', 'Unable to update the note')),
 
-    async remove(userId: number, noteId: number): Promise<boolean> {
-      try {
-        const [result] = await pool.execute<ResultSetHeader>(
-          'DELETE FROM notes WHERE id = ? AND user_id = ?',
-          [noteId, userId],
-        );
-        return result.affectedRows > 0;
-      } catch (err) {
-        throw toAppError(err, 'NOTE_DELETE_FAILED', 'Unable to delete the note');
-      }
-    },
+    remove: (userId, noteId) =>
+      write('DELETE FROM notes WHERE id = ? AND user_id = ?', [noteId, userId])
+        .then((result) => result.affectedRows > 0)
+        .catch(rethrowAs('NOTE_DELETE_FAILED', 'Unable to delete the note')),
   };
 }

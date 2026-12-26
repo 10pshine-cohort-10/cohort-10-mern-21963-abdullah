@@ -1,7 +1,6 @@
 import bcrypt from 'bcryptjs';
-import { AppError } from '../lib/AppError';
+import { AppError, unauthorized } from '../lib/AppError';
 import { logger } from '../lib/logger';
-import { toAppError } from '../lib/toAppError';
 import type { User, UserRepository } from '../repositories/userRepository';
 import type { LogInInput, SignUpInput } from '../validation/authSchemas';
 import type { TokenService } from './tokenService';
@@ -22,49 +21,40 @@ export interface AuthService {
 export function createAuthService(users: UserRepository, tokens: TokenService): AuthService {
   // Compared against when the email is unknown, so both failures take similar time
   const fallbackHash = bcrypt.hashSync('unknown-account-placeholder', HASH_ROUNDS);
+  const startSession = (user: User): Session => ({ token: tokens.sign(user.id), user });
 
   return {
-    async signUp({ email, password, displayName }: SignUpInput): Promise<Session> {
-      try {
-        const passwordHash = await bcrypt.hash(password, HASH_ROUNDS);
-        const user = await users.create({ email, passwordHash, displayName });
-        logger.info({ userId: user.id }, 'User signed up');
-        return { token: tokens.sign(user.id), user };
-      } catch (err) {
-        throw toAppError(err, 'SIGNUP_FAILED', 'Unable to create the account');
-      }
-    },
+    signUp: ({ email, password, displayName }) =>
+      bcrypt
+        .hash(password, HASH_ROUNDS)
+        .then((passwordHash) => users.create({ email, passwordHash, displayName }))
+        .then((user) => {
+          logger.info({ userId: user.id }, 'User signed up');
+          return startSession(user);
+        }),
 
-    async logIn({ email, password }: LogInInput): Promise<Session> {
-      try {
-        const account = await users.findByEmail(email);
-        const matches = await bcrypt.compare(password, account?.passwordHash ?? fallbackHash);
-        if (!account || !matches) {
-          logger.warn({ userId: account?.id }, 'Failed login attempt');
-          throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
-        }
-        logger.info({ userId: account.id }, 'User logged in');
-        const user: User = {
-          id: account.id,
-          email: account.email,
-          displayName: account.displayName,
-        };
-        return { token: tokens.sign(user.id), user };
-      } catch (err) {
-        throw toAppError(err, 'LOGIN_FAILED', 'Unable to log in');
-      }
-    },
+    logIn: ({ email, password }) =>
+      users
+        .findByEmail(email)
+        .then((account) =>
+          Promise.all([account, bcrypt.compare(password, account?.passwordHash ?? fallbackHash)]),
+        )
+        .then(([account, matches]) => {
+          if (!account || !matches) {
+            logger.warn({ userId: account?.id }, 'Failed login attempt');
+            throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+          }
+          const { id, displayName } = account;
+          logger.info({ userId: id }, 'User logged in');
+          return startSession({ id, email: account.email, displayName });
+        }),
 
-    async getProfile(userId: number): Promise<User> {
-      try {
-        const user = await users.findById(userId);
+    getProfile: (userId) =>
+      users.findById(userId).then((user) => {
         if (!user) {
-          throw new AppError(401, 'UNAUTHORIZED', 'Authentication is required');
+          throw unauthorized();
         }
         return user;
-      } catch (err) {
-        throw toAppError(err, 'PROFILE_FAILED', 'Unable to load the profile');
-      }
-    },
+      }),
   };
 }

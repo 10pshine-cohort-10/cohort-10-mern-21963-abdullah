@@ -12,41 +12,28 @@ export interface AuthController {
   me: RequestHandler;
 }
 
-export function createAuthController(authService: AuthService): AuthController {
+// Express 5 forwards thrown errors and rejected promises to the error handler
+export function createAuthController(auth: AuthService): AuthController {
   return {
-    signUp: async (req, res, next) => {
-      try {
-        const session = await authService.signUp(parseInput(signUpSchema, req.body));
+    signUp: (req, res) =>
+      auth.signUp(parseInput(signUpSchema, req.body)).then((session) => {
         res.status(201).json(session);
-      } catch (err) {
-        next(err);
-      }
+      }),
+
+    logIn: (req, res) =>
+      auth.logIn(parseInput(logInSchema, req.body)).then((session) => {
+        res.json(session);
+      }),
+
+    // Tokens are stateless, so the client logs out by discarding its token
+    logOut: (_req, res) => {
+      logger.info({ userId: getUserId(res) }, 'User logged out');
+      res.status(204).end();
     },
 
-    logIn: async (req, res, next) => {
-      try {
-        res.json(await authService.logIn(parseInput(logInSchema, req.body)));
-      } catch (err) {
-        next(err);
-      }
-    },
-
-    // Tokens are stateless, so logging out means the client discards its token
-    logOut: (_req, res, next) => {
-      try {
-        logger.info({ userId: getUserId(res) }, 'User logged out');
-        res.status(204).end();
-      } catch (err) {
-        next(err);
-      }
-    },
-
-    me: async (_req, res, next) => {
-      try {
-        res.json({ user: await authService.getProfile(getUserId(res)) });
-      } catch (err) {
-        next(err);
-      }
-    },
+    me: (_req, res) =>
+      auth.getProfile(getUserId(res)).then((user) => {
+        res.json({ user });
+      }),
   };
 }

@@ -1,18 +1,18 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import { errorMessage } from '../api/client';
 
 export interface SubmitState {
   error: string | null;
   isSubmitting: boolean;
-  handleSubmit(event: FormEvent): Promise<void>;
+  handleSubmit(event: SyntheticEvent): Promise<void>;
 }
 
 export function useSubmit(action: () => Promise<void>): SubmitState {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event: FormEvent): Promise<void> {
-    event.preventDefault();
+  async function handleSubmit(e: SyntheticEvent): Promise<void> {
+    e.preventDefault();
     setError(null);
     setIsSubmitting(true);
     try {

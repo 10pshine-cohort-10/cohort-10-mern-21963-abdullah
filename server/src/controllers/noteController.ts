@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler } from 'express';
 import { getUserId } from '../middleware/requireAuth';
 import type { NoteService } from '../services/noteService';
 import { noteInputSchema, noteParamsSchema } from '../validation/noteSchemas';
@@ -12,52 +12,35 @@ export interface NoteController {
   remove: RequestHandler;
 }
 
-export function createNoteController(noteService: NoteService): NoteController {
+const noteId = (req: Request): number => parseInput(noteParamsSchema, req.params).id;
+
+export function createNoteController(notes: NoteService): NoteController {
   return {
-    list: async (_req, res, next) => {
-      try {
-        res.json({ notes: await noteService.list(getUserId(res)) });
-      } catch (err) {
-        next(err);
-      }
-    },
+    list: (_req, res) =>
+      notes.list(getUserId(res)).then((found) => {
+        res.json({ notes: found });
+      }),
 
-    create: async (req, res, next) => {
-      try {
-        const input = parseInput(noteInputSchema, req.body);
-        res.status(201).json({ note: await noteService.create(getUserId(res), input) });
-      } catch (err) {
-        next(err);
-      }
-    },
+    create: (req, res) =>
+      notes.create(getUserId(res), parseInput(noteInputSchema, req.body)).then((note) => {
+        res.status(201).json({ note });
+      }),
 
-    get: async (req, res, next) => {
-      try {
-        const { id } = parseInput(noteParamsSchema, req.params);
-        res.json({ note: await noteService.get(getUserId(res), id) });
-      } catch (err) {
-        next(err);
-      }
-    },
+    get: (req, res) =>
+      notes.get(getUserId(res), noteId(req)).then((note) => {
+        res.json({ note });
+      }),
 
-    update: async (req, res, next) => {
-      try {
-        const { id } = parseInput(noteParamsSchema, req.params);
-        const input = parseInput(noteInputSchema, req.body);
-        res.json({ note: await noteService.update(getUserId(res), id, input) });
-      } catch (err) {
-        next(err);
-      }
-    },
+    update: (req, res) =>
+      notes
+        .update(getUserId(res), noteId(req), parseInput(noteInputSchema, req.body))
+        .then((note) => {
+          res.json({ note });
+        }),
 
-    remove: async (req, res, next) => {
-      try {
-        const { id } = parseInput(noteParamsSchema, req.params);
-        await noteService.remove(getUserId(res), id);
+    remove: (req, res) =>
+      notes.remove(getUserId(res), noteId(req)).then(() => {
         res.status(204).end();
-      } catch (err) {
-        next(err);
-      }
-    },
+      }),
   };
 }

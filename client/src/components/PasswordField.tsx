@@ -21,13 +21,13 @@ export function PasswordField({ onChange, ...inputProps }: PasswordFieldProps): 
           {...inputProps}
           id={id}
           type={isVisible ? 'text' : 'password'}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(e) => onChange(e.target.value)}
           required
         />
         <button
           type="button"
           aria-label={isVisible ? 'Hide password' : 'Show password'}
-          onClick={() => setIsVisible((current) => !current)}
+          onClick={() => setIsVisible((v) => !v)}
         >
           <Icon size={18} aria-hidden="true" />
         </button>

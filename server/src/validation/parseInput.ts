@@ -5,7 +5,7 @@ export function parseInput<T extends z.ZodType>(schema: T, input: unknown): z.in
   const result = schema.safeParse(input);
   if (!result.success) {
     const message = result.error.issues
-      .map((issue) => `${issue.path.join('.') || 'body'}: ${issue.message}`)
+      .map((i) => `${i.path.join('.') || 'body'}: ${i.message}`)
       .join('; ');
     throw new AppError(400, 'VALIDATION_ERROR', message);
   }
