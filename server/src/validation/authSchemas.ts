@@ -10,7 +10,7 @@ export const signUpSchema = z.object({
   password: z
     .string()
     .min(8)
-    .refine((value) => Buffer.byteLength(value) <= MAX_PASSWORD_BYTES, 'Password is too long'),
+    .refine((v) => Buffer.byteLength(v) <= MAX_PASSWORD_BYTES, 'Password is too long'),
   displayName: z.string().trim().min(1).max(100),
 });
 
