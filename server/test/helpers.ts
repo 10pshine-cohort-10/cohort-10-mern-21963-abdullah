@@ -9,7 +9,7 @@ import { createTokenService } from '../src/services/tokenService';
 
 export const tokenService = createTokenService('test-secret-test-secret-test-secret');
 
-export function createInMemoryUsers(): UserRepository {
+function createInMemoryUsers(): UserRepository {
   const accounts: UserWithPassword[] = [];
   const toUser = ({ id, email, displayName }: UserWithPassword): User => ({
     id,
@@ -20,7 +20,7 @@ export function createInMemoryUsers(): UserRepository {
   return {
     async create(user) {
       if (accounts.some((account) => account.email === user.email)) {
-        throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists');
+        throw new AppError(409, 'EMAIL_TAKEN', 'Email already registered');
       }
       const account = { id: accounts.length + 1, ...user };
       accounts.push(account);
@@ -36,7 +36,7 @@ export function createInMemoryUsers(): UserRepository {
   };
 }
 
-export function createInMemoryNotes(): NoteRepository {
+function createInMemoryNotes(): NoteRepository {
   const records = new Map<number, Note & { userId: number }>();
   let nextId = 1;
   const owned = (userId: number, noteId: number): (Note & { userId: number }) | undefined => {
