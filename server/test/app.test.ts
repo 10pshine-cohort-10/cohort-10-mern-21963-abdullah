@@ -39,7 +39,7 @@ describe('app', () => {
     expect(response.body).to.deep.equal({
       error: {
         code: 'CHARSET_UNSUPPORTED',
-        message: 'Request body charset is not supported',
+        message: 'Unsupported charset',
       },
     });
   });
