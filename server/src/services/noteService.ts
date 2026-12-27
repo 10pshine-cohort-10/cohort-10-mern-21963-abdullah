@@ -40,12 +40,12 @@ export function createNoteService(notes: NoteRepository): NoteService {
       }),
 
     update: (userId, noteId, input) =>
-      notes.update(userId, noteId, sanitizeInput(input)).then((updated) => {
-        if (!updated) {
+      notes.update(userId, noteId, sanitizeInput(input)).then((note) => {
+        if (!note) {
           throw noteNotFound();
         }
         logger.info({ userId, noteId }, 'Note updated');
-        return get(userId, noteId);
+        return note;
       }),
 
     remove: (userId, noteId) =>

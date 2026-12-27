@@ -61,10 +61,10 @@ function createInMemoryNotes(): NoteRepository {
     async update(userId, noteId, input) {
       const record = owned(userId, noteId);
       if (!record) {
-        return false;
+        return null;
       }
       Object.assign(record, input, { updatedAt: new Date() });
-      return true;
+      return toNote(record);
     },
     async remove(userId, noteId) {
       return owned(userId, noteId) ? records.delete(noteId) : false;
