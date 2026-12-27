@@ -30,6 +30,8 @@ interface UserRow extends RowDataPacket {
   display_name: string;
 }
 
+const PUBLIC_COLUMNS = 'id, email, display_name';
+
 const toUser = ({ id, email, display_name }: UserRow): User => ({
   id,
   email,
@@ -37,12 +39,9 @@ const toUser = ({ id, email, display_name }: UserRow): User => ({
 });
 
 export function createUserRepository(pool: Pool): UserRepository {
-  const findOne = (column: 'id' | 'email', value: string | number): Promise<UserRow | undefined> =>
+  const findOne = (columns: string, key: 'id' | 'email', value: string | number) =>
     pool
-      .execute<UserRow[]>(
-        `SELECT id, email, password_hash, display_name FROM users WHERE ${column} = ?`,
-        [value],
-      )
+      .execute<UserRow[]>(`SELECT ${columns} FROM users WHERE ${key} = ?`, [value])
       .then(([rows]) => rows[0])
       .catch(rethrowAs('USER_LOOKUP_FAILED', 'Unable to look up the account'));
 
@@ -62,10 +61,10 @@ export function createUserRepository(pool: Pool): UserRepository {
         }),
 
     findByEmail: (email) =>
-      findOne('email', email).then((row) =>
+      findOne(`${PUBLIC_COLUMNS}, password_hash`, 'email', email).then((row) =>
         row ? { ...toUser(row), passwordHash: row.password_hash } : null,
       ),
 
-    findById: (id) => findOne('id', id).then((row) => (row ? toUser(row) : null)),
+    findById: (id) => findOne(PUBLIC_COLUMNS, 'id', id).then((row) => (row ? toUser(row) : null)),
   };
 }
