@@ -8,12 +8,12 @@ import '@fontsource/libre-baskerville/400-italic.css';
 import '@fontsource/libre-baskerville/700.css';
 import './index.css';
 
-const container = document.getElementById('root');
-if (!container) {
-  throw new Error('Root element is missing');
+const root = document.getElementById('root');
+if (!root) {
+  throw new Error('Missing #root');
 }
 
-createRoot(container).render(
+createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>

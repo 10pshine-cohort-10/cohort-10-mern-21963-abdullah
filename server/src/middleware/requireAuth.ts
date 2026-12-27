@@ -1,25 +1,17 @@
 import type { RequestHandler, Response } from 'express';
-import { AppError } from '../lib/AppError';
+import { unauthorized } from '../lib/AppError';
 import type { TokenService } from '../services/tokenService';
 
-const BEARER_PREFIX = 'Bearer ';
-
-function unauthorized(): AppError {
-  return new AppError(401, 'UNAUTHORIZED', 'Authentication is required');
-}
+const BEARER = 'Bearer ';
 
 export function createRequireAuth(tokens: TokenService): RequestHandler {
   return (req, res, next) => {
     const header = req.headers.authorization;
-    const userId = header?.startsWith(BEARER_PREFIX)
-      ? tokens.verify(header.slice(BEARER_PREFIX.length))
-      : null;
-
+    const userId = header?.startsWith(BEARER) ? tokens.verify(header.slice(BEARER.length)) : null;
     if (userId === null) {
       next(unauthorized());
       return;
     }
-
     res.locals.userId = userId;
     next();
   };
