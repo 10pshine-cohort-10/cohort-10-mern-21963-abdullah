@@ -1,13 +1,20 @@
 import 'dotenv/config';
 import { createApp } from './app';
 import { loadConfig } from './config';
+import { createDbPool } from './db/pool';
 import { logger } from './lib/logger';
+import { createUserRepository } from './repositories/userRepository';
+import { createAuthService } from './services/authService';
+import { createTokenService } from './services/tokenService';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
 function start(): void {
   const config = loadConfig();
-  const app = createApp();
+  const pool = createDbPool(config);
+  const tokenService = createTokenService(config.JWT_SECRET);
+  const authService = createAuthService(createUserRepository(pool), tokenService);
+  const app = createApp({ authService, tokenService });
 
   const server = app.listen(config.PORT, () => {
     logger.info({ port: config.PORT }, 'Server listening');
@@ -27,8 +34,13 @@ function start(): void {
     }, SHUTDOWN_TIMEOUT_MS);
 
     server.close(() => {
-      clearTimeout(forceExit);
-      process.exit(0);
+      pool
+        .end()
+        .catch((err: unknown) => logger.error({ err }, 'Failed to close the database pool'))
+        .finally(() => {
+          clearTimeout(forceExit);
+          process.exit(0);
+        });
     });
   };
 
